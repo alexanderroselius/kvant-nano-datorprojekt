@@ -1,0 +1,38 @@
+# === Python & NumPy ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtuella miljöer (venv / conda)
+venv/
+.venv/
+env/
+.conda/
+
+# === Jupyter Notebooks ===
+.ipynb_checkpoints/
+
+# === MATLAB ===
+*.asv
+*.m~
+*.mex*
+*.slx.autosave
+*.mat
+
+# === Data & Plottar ===
+# *.png
+# *.pdf
+# *.csv
+# *.npy
+# *.npz
+
+# === Editorer / IDE ===
+.vscode/
+.idea/
+*.swp
+*~
+
+# === Operativsystem ===
+.DS_Store
+Thumbs.db
