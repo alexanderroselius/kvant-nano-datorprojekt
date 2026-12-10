@@ -85,5 +85,5 @@ print("Egenvektorerna är: ")
 for x in egenvector:
     print( str(x) + ", " )
 
-kvanttal=1
+kvanttal=3
 waveplotting(egenvector, brunnsbredd, fältstyrka, size, kvanttal)
