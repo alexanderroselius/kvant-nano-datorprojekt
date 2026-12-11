@@ -1,4 +1,5 @@
 import Bundnatillståndändligbrunn as BT
+import matplotlib.pyplot as plt
 #import Matrisdiagonalisering
 import numpy as np
 
@@ -16,38 +17,212 @@ c=2.998*10**8
 #5) Repetera 1) och 3) med pålagt spänningsfält
 #6) Plotta
 
+def waveplot(x_val, brunnsbredd, brunnsdjup, me, EgA, EL, value, elektron=True):
+    # Halva brunnsbredden i nm
+    a = brunnsbredd / 2
+
+    x1 = np.linspace(-a, a, 1000)
+    x2 = np.linspace(-a-0.5, -a, 500)
+    x3 = np.linspace(a, a+0.5, 500)
+
+    k = np.sqrt(2*me*0.51*10**6*(EL+brunnsdjup)/197**2)
+    k1 = np.sqrt(2*me*0.51*10**6*(-EL)/197**2)
+    B = 1/np.sqrt(a + np.sin(2*k*a)/(2*k) + np.cos(k*a)**2/k1)
+    D1 = B*np.cos(k*a)
+
+    skalfaktor=0.25
+    amplitudskala=0.05
+
+    if elektron:
+        y1 = amplitudskala*B*np.cos(k*x1) + EL + EgA/2
+        y2 = amplitudskala*D1*np.exp(k1*(x2+a)) + EL + EgA/2
+        y3 = amplitudskala*D1*np.exp(-k1*(x3-a)) + EL + EgA/2
+    else:
+        y1 = -amplitudskala*B*np.cos(k*x1) - (EL + EgA/2)
+        y2 = -amplitudskala*D1*np.exp(k1*(x2+a)) - (EL + EgA/2)
+        y3 = -amplitudskala*D1*np.exp(-k1*(x3-a)) - (EL + EgA/2)
+
+    start = x_val[value]
+    center = start + brunnsbredd*500*skalfaktor
+    ax[1].plot(x1*1000*skalfaktor + center, y1, color='blue')
+    ax[1].plot(x2*1000*skalfaktor + center, y2, color='blue')
+    ax[1].plot(x3*1000*skalfaktor + center, y3, color='blue')
+    
 def optolabb(brunnsdjup, brunnsbredd, me, mh, EgA, EgB):
     Eemi=np.ndarray(np.size(brunnsbredd)+2, dtype='float')
+    EeL=np.ndarray(np.size(brunnsbredd)+2, dtype='float')
+    EhL=np.ndarray(np.size(brunnsbredd)+2, dtype='float')
+
     n=0
     for a in range(np.size(brunnsbredd)):
         Eh=BT.intersections(brunnsdjup, brunnsbredd[a]/2, mh, False)
         Ee=BT.intersections(brunnsdjup, brunnsbredd[a]/2, me, False)
-        Eemi[0]=EgA
+        EeL[a]=Ee[0]
+        EhL[a]=Eh[0]
         Eemi[n+1]=EgB+Eh[0]+Ee[0]+(EgA-EgB)
-        Eemi[np.size(brunnsbredd)+1]=EgB
         n+=1
+    Eemi[np.size(brunnsbredd)+1]=EgA
+    Eemi[0]=EgB
+
+    x_val=np.linspace(0,1000*(2*np.size(brunnsbredd)+2),1000*(2*np.size(brunnsbredd)+2))
+    if True: #Ritar alla brunnar, ville bara kunna fälla bort det
+        
+        waveplot(x_val, brunnsbredd[0], brunnsdjup,me,EgA,EeL[0], 500)
+        waveplot(x_val, brunnsbredd[1], brunnsdjup,me,EgA,EeL[1], 2500)
+        waveplot(x_val, brunnsbredd[2], brunnsdjup,me,EgA,EeL[2], 4500)
+        waveplot(x_val, brunnsbredd[3], brunnsdjup,me,EgA,EeL[3], 6500)
+
+        waveplot(x_val, brunnsbredd[0], brunnsdjup,mh,EgA,EhL[0], 500, False)
+        waveplot(x_val, brunnsbredd[1], brunnsdjup,mh,EgA,EhL[1], 2500, False)
+        waveplot(x_val, brunnsbredd[2], brunnsdjup,mh,EgA,EhL[2], 4500,False)
+        waveplot(x_val, brunnsbredd[3], brunnsdjup,mh,EgA,EhL[3], 6500,False)
+
+        skalfaktor=0.25
+        brunnsbredd=[x * skalfaktor for x in brunnsbredd]
+
+        #Energinivåer elektron
+        ax[1].plot((x_val[500],x_val[500+int(brunnsbredd[0]*1000)]),(EeL[0]+EgA/2,EeL[0]+EgA/2), color='red')
+        ax[1].plot((x_val[2500],x_val[2500+int(brunnsbredd[1]*1000)]),(EeL[1]+EgA/2,EeL[1]+EgA/2), color='red')
+        ax[1].plot((x_val[4500],x_val[4500+int(brunnsbredd[2]*1000)]),(EeL[2]+EgA/2,EeL[2]+EgA/2), color='red')
+        ax[1].plot((x_val[6500],x_val[6500+int(brunnsbredd[3]*1000)]),(EeL[3]+EgA/2,EeL[3]+EgA/2), color='red')
+
+        #Energinivåer hål
+        ax[1].plot((x_val[500],x_val[500+int(brunnsbredd[0]*1000)]),(-EgA/2-EhL[0],-EgA/2-EhL[0]), color='red')
+        ax[1].plot((x_val[2500],x_val[2500+int(brunnsbredd[1]*1000)]),(-EgA/2-EhL[1],-EgA/2-EhL[1]), color='red')
+        ax[1].plot((x_val[4500],x_val[4500+int(brunnsbredd[2]*1000)]),(-EgA/2-EhL[2],-EgA/2-EhL[2]), color='red')
+        ax[1].plot((x_val[6500],x_val[6500+int(brunnsbredd[3]*1000)]),(-EgA/2-EhL[3],-EgA/2-EhL[3]), color='red')
+
+        #Övre kanten övre brunnar
+        ax[1].plot(x_val[0:500],np.linspace(0,0,500)+EgA/2, color='black')
+        ax[1].plot(x_val[500+int(brunnsbredd[0]*1000):2500],np.zeros(len(x_val[500+int(brunnsbredd[0]*1000):2500]))+EgA/2, color='black')
+        ax[1].plot(x_val[2500+int(brunnsbredd[1]*1000):4500],np.zeros(len(x_val[2500+int(brunnsbredd[1]*1000):4500]))+EgA/2, color='black')
+        ax[1].plot(x_val[4500+int(brunnsbredd[2]*1000):6500],np.zeros(len(x_val[4500+int(brunnsbredd[2]*1000):6500]))+EgA/2, color='black')
+        ax[1].plot(x_val[6500+int(brunnsbredd[3]*1000):8500],np.zeros(len(x_val[6500+int(brunnsbredd[3]*1000):8500]))+EgA/2, color='black')
+
+        #Vertikala linjer övre brunnar
+        ax[1].plot((x_val[500], x_val[500]), (EgA/2, EgA/2-brunnsdjup), color='black')
+        ax[1].plot((x_val[500+int(brunnsbredd[0]*1000)], x_val[500+int(brunnsbredd[0]*1000)]), (EgA/2, EgA/2-brunnsdjup), color='black')
+        ax[1].plot((x_val[2500], x_val[2500]), (EgA/2, EgA/2-brunnsdjup), color='black')
+        ax[1].plot((x_val[2500+int(brunnsbredd[1]*1000)], x_val[2500+int(brunnsbredd[1]*1000)]), (EgA/2, EgA/2-brunnsdjup), color='black')
+        ax[1].plot((x_val[4500], x_val[4500]), (EgA/2, EgA/2-brunnsdjup), color='black')
+        ax[1].plot((x_val[4500+int(brunnsbredd[2]*1000)], x_val[4500+int(brunnsbredd[2]*1000)]), (EgA/2, EgA/2-brunnsdjup), color='black')
+        ax[1].plot((x_val[6500], x_val[6500]), (EgA/2, EgA/2-brunnsdjup), color='black')
+        ax[1].plot((x_val[6500+int(brunnsbredd[3]*1000)], x_val[6500+int(brunnsbredd[3]*1000)]), (EgA/2, EgA/2-brunnsdjup), color='black')
+
+        #Toppen av nedre brunnar
+        ax[1].plot(x_val[0:500],np.linspace(0,0,500)-EgA/2, color='black')
+        ax[1].plot(x_val[500+int(brunnsbredd[0]*1000):2500],np.zeros(len(x_val[500+int(brunnsbredd[0]*1000):2500]))-EgA/2, color='black')
+        ax[1].plot(x_val[2500+int(brunnsbredd[1]*1000):4500],np.zeros(len(x_val[2500+int(brunnsbredd[1]*1000):4500]))-EgA/2, color='black')
+        ax[1].plot(x_val[4500+int(brunnsbredd[2]*1000):6500],np.zeros(len(x_val[4500+int(brunnsbredd[2]*1000):6500]))-EgA/2, color='black')
+        ax[1].plot(x_val[6500+int(brunnsbredd[3]*1000):8500],np.zeros(len(x_val[6500+int(brunnsbredd[3]*1000):8500]))-EgA/2, color='black')
+
+        #Botten i övre brunnar
+        ax[1].plot(x_val[500:500+int(brunnsbredd[0]*1000)],np.linspace(0,0,int(brunnsbredd[0]*1000))+EgA/2-brunnsdjup, color='black')
+        ax[1].plot(x_val[2500:2500+int(brunnsbredd[1]*1000)],np.linspace(0,0,int(brunnsbredd[1]*1000))+EgA/2-brunnsdjup, color='black')
+        ax[1].plot(x_val[4500:4500+int(brunnsbredd[2]*1000)],np.linspace(0,0,int(brunnsbredd[2]*1000))+EgA/2-brunnsdjup, color='black')
+        ax[1].plot(x_val[6500:6500+int(brunnsbredd[3]*1000)],np.linspace(0,0,int(brunnsbredd[3]*1000))+EgA/2-brunnsdjup, color='black')
+
+        #Botten i nedre brunnar
+        ax[1].plot(x_val[500:500+int(brunnsbredd[0]*1000)],np.linspace(0,0,int(brunnsbredd[0]*1000))-EgA/2+brunnsdjup, color='black')
+        ax[1].plot(x_val[2500:2500+int(brunnsbredd[1]*1000)],np.linspace(0,0,int(brunnsbredd[1]*1000))-EgA/2+brunnsdjup, color='black')
+        ax[1].plot(x_val[4500:4500+int(brunnsbredd[2]*1000)],np.linspace(0,0,int(brunnsbredd[2]*1000))-EgA/2+brunnsdjup, color='black')
+        ax[1].plot(x_val[6500:6500+int(brunnsbredd[3]*1000)],np.linspace(0,0,int(brunnsbredd[3]*1000))-EgA/2+brunnsdjup, color='black')
+
+        #Vertikala linjer nedre brunnar
+        ax[1].plot((x_val[500], x_val[500]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+        ax[1].plot((x_val[500+int(brunnsbredd[0]*1000)], x_val[500+int(brunnsbredd[0]*1000)]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+        ax[1].plot((x_val[2500], x_val[2500]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+        ax[1].plot((x_val[2500+int(brunnsbredd[1]*1000)], x_val[2500+int(brunnsbredd[1]*1000)]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+        ax[1].plot((x_val[4500], x_val[4500]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+        ax[1].plot((x_val[4500+int(brunnsbredd[2]*1000)], x_val[4500+int(brunnsbredd[2]*1000)]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+        ax[1].plot((x_val[6500], x_val[6500]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+        ax[1].plot((x_val[6500+int(brunnsbredd[3]*1000)], x_val[6500+int(brunnsbredd[3]*1000)]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+
+
     return Eemi
 
 def spänningoptolabb(brunnsdjup, brunnsbredd, me, mh, EgA, EgB):
-    pass
+
+
+    skalfaktor=1
+    brunnsbredd=[x * skalfaktor for x in brunnsbredd]
+
+    x_val=np.linspace(0,1000*(2*np.size(brunnsbredd)+2),1000*(2*np.size(brunnsbredd)+2))
+    if True: #Ritar alla brunnar, ville bara kunna fälla bort det
+        #Övre kanten övre brunnar
+        ax[0].plot(x_val[0:500],np.linspace(0,0,500)+EgA/2, color='black')
+        ax[0].plot(x_val[500+int(brunnsbredd[0]*1000):2500],np.zeros(len(x_val[500+int(brunnsbredd[0]*1000):2500]))+EgA/2, color='black')
+        ax[0].plot(x_val[2500+int(brunnsbredd[1]*1000):4500],np.zeros(len(x_val[2500+int(brunnsbredd[1]*1000):4500]))+EgA/2, color='black')
+        ax[0].plot(x_val[4500+int(brunnsbredd[2]*1000):6500],np.zeros(len(x_val[4500+int(brunnsbredd[2]*1000):6500]))+EgA/2, color='black')
+        ax[0].plot(x_val[6500+int(brunnsbredd[3]*1000):8500],np.zeros(len(x_val[6500+int(brunnsbredd[3]*1000):8500]))+EgA/2, color='black')
+
+        #Vertikala linjer övre brunnar
+        ax[0].plot((x_val[500], x_val[500]), (EgA/2, EgA/2-brunnsdjup), color='black')
+        ax[0].plot((x_val[500+int(brunnsbredd[0]*1000)], x_val[500+int(brunnsbredd[0]*1000)]), (EgA/2, EgA/2-brunnsdjup), color='black')
+        ax[0].plot((x_val[2500], x_val[2500]), (EgA/2, EgA/2-brunnsdjup), color='black')
+        ax[0].plot((x_val[2500+int(brunnsbredd[1]*1000)], x_val[2500+int(brunnsbredd[1]*1000)]), (EgA/2, EgA/2-brunnsdjup), color='black')
+        ax[0].plot((x_val[4500], x_val[4500]), (EgA/2, EgA/2-brunnsdjup), color='black')
+        ax[0].plot((x_val[4500+int(brunnsbredd[2]*1000)], x_val[4500+int(brunnsbredd[2]*1000)]), (EgA/2, EgA/2-brunnsdjup), color='black')
+        ax[0].plot((x_val[6500], x_val[6500]), (EgA/2, EgA/2-brunnsdjup), color='black')
+        ax[0].plot((x_val[6500+int(brunnsbredd[3]*1000)], x_val[6500+int(brunnsbredd[3]*1000)]), (EgA/2, EgA/2-brunnsdjup), color='black')
+
+        #Toppen av nedre brunnar
+        ax[0].plot(x_val[0:500],np.linspace(0,0,500)-EgA/2, color='black')
+        ax[0].plot(x_val[500+int(brunnsbredd[0]*1000):2500],np.zeros(len(x_val[500+int(brunnsbredd[0]*1000):2500]))-EgA/2, color='black')
+        ax[0].plot(x_val[2500+int(brunnsbredd[1]*1000):4500],np.zeros(len(x_val[2500+int(brunnsbredd[1]*1000):4500]))-EgA/2, color='black')
+        ax[0].plot(x_val[4500+int(brunnsbredd[2]*1000):6500],np.zeros(len(x_val[4500+int(brunnsbredd[2]*1000):6500]))-EgA/2, color='black')
+        ax[0].plot(x_val[6500+int(brunnsbredd[3]*1000):8500],np.zeros(len(x_val[6500+int(brunnsbredd[3]*1000):8500]))-EgA/2, color='black')
+        #Botten i övre brunnar
+        ax[0].plot(x_val[500:500+int(brunnsbredd[0]*1000)],np.linspace(0,0,int(brunnsbredd[0]*1000))+EgA/2-brunnsdjup, color='black')
+        ax[0].plot(x_val[2500:2500+int(brunnsbredd[1]*1000)],np.linspace(0,0,int(brunnsbredd[1]*1000))+EgA/2-brunnsdjup, color='black')
+        ax[0].plot(x_val[4500:4500+int(brunnsbredd[2]*1000)],np.linspace(0,0,int(brunnsbredd[2]*1000))+EgA/2-brunnsdjup, color='black')
+        ax[0].plot(x_val[6500:6500+int(brunnsbredd[3]*1000)],np.linspace(0,0,int(brunnsbredd[3]*1000))+EgA/2-brunnsdjup, color='black')
+
+        #Botten i nedre brunnar
+        ax[0].plot(x_val[500:500+int(brunnsbredd[0]*1000)],np.linspace(0,0,int(brunnsbredd[0]*1000))-EgA/2+brunnsdjup, color='black')
+        ax[0].plot(x_val[2500:2500+int(brunnsbredd[1]*1000)],np.linspace(0,0,int(brunnsbredd[1]*1000))-EgA/2+brunnsdjup, color='black')
+        ax[0].plot(x_val[4500:4500+int(brunnsbredd[2]*1000)],np.linspace(0,0,int(brunnsbredd[2]*1000))-EgA/2+brunnsdjup, color='black')
+        ax[0].plot(x_val[6500:6500+int(brunnsbredd[3]*1000)],np.linspace(0,0,int(brunnsbredd[3]*1000))-EgA/2+brunnsdjup, color='black')
+
+        #Vertikala linjer nedre brunnar
+        ax[0].plot((x_val[500], x_val[500]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+        ax[0].plot((x_val[500+int(brunnsbredd[0]*1000)], x_val[500+int(brunnsbredd[0]*1000)]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+        ax[0].plot((x_val[2500], x_val[2500]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+        ax[0].plot((x_val[2500+int(brunnsbredd[1]*1000)], x_val[2500+int(brunnsbredd[1]*1000)]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+        ax[0].plot((x_val[4500], x_val[4500]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+        ax[0].plot((x_val[4500+int(brunnsbredd[2]*1000)], x_val[4500+int(brunnsbredd[2]*1000)]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+        ax[0].plot((x_val[6500], x_val[6500]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+        ax[0].plot((x_val[6500+int(brunnsbredd[3]*1000)], x_val[6500+int(brunnsbredd[3]*1000)]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+    
+    return 1
 
 
 
 
+fig, ax = plt.subplots(1, 2,figsize=(12, 6))
+
+asking=False
+brunnsbredd=np.array(4, dtype=float)
+
+if asking:
+    brunnsdjup=float(input("Hur djup är elektronbrunnen, eV? "))
+    n=0
+    while n<4:
+        brunnsbredd.put(n,float(input("Hur bred är brunn " + str(n+1) + ", nm? ")))
+        n+=1
+
+    bandgapA = float(input("Vad är bandgapA? "))
+    bandgapB = float(input("Vad är bandgapB? "))
+    elektronmassaelektron = float(input("Hur många elektronmassor är elektronen? "))
+    elektronmassahål = float(input("Hur många elektronmassor är hålet? "))
+    print(h*c/(1.602*10**-19*optolabb(brunnsdjup,brunnsbredd, elektronmassaelektron, elektronmassahål, bandgapA, bandgapB)))
+    spänningoptolabb(brunnsdjup,brunnsbredd, elektronmassaelektron, elektronmassahål, bandgapA, bandgapB)
 
 
+brunnsbredd= [3.6, 2.8, 1.8, 1.4]
 
-brunnsdjup=float(input("Hur djup är elektronbrunnen, eV? "))
-n=0
-brunnsbredd=np.ndarray(4, dtype=float)
-while n<4:
-    brunnsbredd.put(n,float(input("Hur bred är brunn " + str(n+1) + ", nm? ")))
-    n+=1
+print(optolabb(0.2,brunnsbredd, 0.067, 0.48, 1.96, 1.52))
+print(h*c/(1.602*10**-19*optolabb(0.2,brunnsbredd, 0.067, 0.48, 1.96, 1.52)))
+print(h*c/(1.602*10**-19*spänningoptolabb(0.2,brunnsbredd,0.067, 0.48, 1.96, 1.52)))
 
-bandgapA = float(input("Vad är bandgapA? "))
-bandgapB = float(input("Vad är bandgapB? "))
-elektronmassaelektron = float(input("Hur många elektronmassor är elektronen? "))
-elektronmassahål = float(input("Hur många elektronmassor är hålet? "))
-
-print(h*c/(1.602*10**-19*optolabb(brunnsdjup,brunnsbredd, elektronmassaelektron, elektronmassahål, bandgapA, bandgapB)))
-spänningoptolabb(brunnsdjup,brunnsbredd, elektronmassaelektron, elektronmassahål, bandgapA, bandgapB)
+plt.show()

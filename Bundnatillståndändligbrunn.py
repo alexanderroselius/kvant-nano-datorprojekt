@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 
 def intersections(brunnsdjup, brunnsbredd, elektronmassa, show=True):
     fig, ax = plt.subplots(1, 3)
-    points=5000000
+    points=750000
     x=np.linspace(-brunnsdjup+0.0000001,-0.0000001,points)
     #y1j=np.sin(np.sqrt(2*brunnsbredd**2*elektronmassa*0.51*(10**6)*(x+brunnsdjup)/197**2))
     y1=np.sin(np.sqrt(2*brunnsbredd**2*elektronmassa*0.51*(10**6)*(x+brunnsdjup)/197**2))
