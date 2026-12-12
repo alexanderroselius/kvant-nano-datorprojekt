@@ -144,9 +144,9 @@ def optolabb(brunnsdjup, brunnsbredd, me, mh, EgA, EgB):
 def spänningoptolabb(brunnsdjup, brunnsbredd, me, mh, EgA, EgB):
 
 
-    skalfaktor=1
-    brunnsbredd=[x * skalfaktor for x in brunnsbredd]
 
+    skalfaktor=0.25
+    brunnsbredd=[x * skalfaktor for x in brunnsbredd]
     x_val=np.linspace(0,1000*(2*np.size(brunnsbredd)+2),1000*(2*np.size(brunnsbredd)+2))
     if True: #Ritar alla brunnar, ville bara kunna fälla bort det
         #Övre kanten övre brunnar
