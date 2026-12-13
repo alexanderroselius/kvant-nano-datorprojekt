@@ -5,18 +5,18 @@ import Bundnatillståndändligbrunn as BT
 #Antal punkter som matten sker på
 punkter=10000
 def ändlig_korrektion(brunnsdjup, brunnsbredd, m):
-    EL = np.array(BT.intersections(brunnsdjup, brunnsbredd/2, m, False))
-    E_fin = brunnsdjup + EL
-    n = np.arange(1, len(EL) + 1)
-    E_inf = energinivå(n, brunnsbredd, m)
-    return E_fin - E_inf
+    EL = BT.intersections(brunnsdjup, brunnsbredd/2, m, False)  #Ger ut energinivåerna för en ändlig brunn
+    E_änd = brunnsdjup + EL                                     #Gör om så den ger energinivån från botten
+    n = np.arange(1, len(EL) + 1)                               #Lista på hur många bundna tillstånd den ändliga hade
+    E_oänd = energinivå(n, brunnsbredd, m)                      #Räknar ut så många tillstånd i den ändliga brunnen
+    return E_änd - E_oänd                                       #Energiskillnaden mellan de bundna tillstånden
 
 def energier_med_fält(brunnsdjup, brunnsbredd, m, F, q, N=20):
-    size = np.arange(1, N + 1)
-    M = energimatris(size, brunnsbredd, F, m, q)     # matrisen enligt instruktionerna
-    E, C = np.linalg.eigh(M)
-    delta = ändlig_korrektion(brunnsdjup, brunnsbredd, m)
-    E_korr = E[:len(delta)] + delta                  # bara bundna tillstånd korrigeras
+    size = np.arange(1, N + 1)                      #Skapar hur stor matrisen ska vara
+    M = energimatris(size, brunnsbredd, F, m, q)    #Tar fram hur stor den matrisen hade varit om det varit för en oändlig brunn
+    E, C = np.linalg.eigh(M)                        #Hämtar energinivåerna och egenvektorerna
+    skillnad = ändlig_korrektion(brunnsdjup, brunnsbredd, m) #Energiskillnaden mellan de bundna tillstånden
+    E_korr = E[0] + skillnad                        #Justerar energin i det första bundna tillståndet som fås från matrisen med ungefär hur mycket det ska sänkas för att bli ett "ändligt" tillstånd
     return E_korr, C          
 
 #Räknar ut energinivån vid ett kvanttal
