@@ -100,7 +100,7 @@ def uninfbrunn(brunnsbredd, brunnsdjup, elektronenergi, partikelmassa, kvanttal)
     ax[1].set_title("Ändlig kvantbrunn")
 
 
-if "__name__"=="__main__":
+if False:
     brunnsdjup=input("Hur djup är elektronbrunnen, eV? ")
     brunnsbredd=input("Hur bred är brunnen, nm? ")
     elektronmassa = input("Hur många elektronmassor är det? ")
@@ -120,33 +120,8 @@ if "__name__"=="__main__":
     ax[0].set_ylim(-1, brunnsdjup+1)
     ax[1].set_ylim(-1, brunnsdjup+1)
 
-    energivärden = intersections(brunnsdjup,brunnsbredd/2,elektronmassa,True)
+    energivärden = intersections(brunnsdjup,brunnsbredd/2,elektronmassa,False)
     print(energivärden)
     print(infbrunn(brunnsbredd,kvanttal,elektronmassa))
     uninfbrunn(brunnsbredd/2,brunnsdjup, energivärden, elektronmassa, kvanttal)
     plt.show()
-
-    #V0=4 nm : 0.1-10
-    '''
-    n=np.linspace(1,5,6)
-    for x in np.linspace(0.4,10,100):
-        energier = intersections(4, x/2, 1, False)
-        plt.scatter(np.full(len(energier), x),energier,color='blue', s=2)
-        energi = infbrunn(x, n, 1, False)
-        plt.scatter(np.full(len(n), x), energi-4, color='red', s=2)
-        plt.xlabel('nm')
-        plt.ylabel('eV')
-    plt.show()
-    '''
-    '''
-    #nm=4 V0 : 1-100
-    for x in np.linspace(0.1,75,100):
-        energier = intersections(x, 2, 1, False)
-        plt.scatter(x,energier[0]+x,color='blue', s=2)
-        energi = infbrunn(4, 1, 1, False)
-        plt.scatter(x, energi, color='red', s=2)
-        plt.xlabel('V0')
-        plt.ylabel('Energi i första tillståndet')
-    plt.show()
-
-    '''
