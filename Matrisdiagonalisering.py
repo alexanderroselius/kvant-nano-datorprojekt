@@ -80,15 +80,15 @@ def waveplotting(egenvektor, brunnsbredd, fältstyrka, size, kvanttal, eigenvär
     x=np.linspace(0,brunnsbredd,punkter)
 
     #Plottar ut SANNOLIKHETEN för vågpaketet som räknades ut
-    #plt.plot(x,sumwave**2+energinivå(kvanttal, brunnsbredd), 'red')
-    plt.plot(x,sumwave+eigenvärden[kvanttal-1], 'red')
+    plt.plot(x,sumwave**2+eigenvärden[kvanttal-1], 'red')
+    #plt.plot(x,sumwave+eigenvärden[kvanttal-1], 'red')
 
     #Blandad grafik för att få det att se snyggare ut
     #plt.plot(x, np.linspace(energinivå(kvanttal, brunnsbredd), energinivå(kvanttal,brunnsbredd), punkter))
     plt.plot(x, np.linspace(eigenvärden[kvanttal-1], eigenvärden[kvanttal-1], punkter))
     plt.plot(x,np.linspace(0,0,punkter)+laddning*fältstyrka*x-laddning*fältstyrka*brunnsbredd/2, 'black')
-    plt.plot([0,0],[-laddning*fältstyrka*brunnsbredd/2,2], 'black')
-    plt.plot([brunnsbredd,brunnsbredd],[laddning*fältstyrka*brunnsbredd/2,2], 'black')
+    plt.plot([0,0],[-laddning*fältstyrka*brunnsbredd/2,eigenvärden[kvanttal-1]], 'black')
+    plt.plot([brunnsbredd,brunnsbredd],[laddning*fältstyrka*brunnsbredd/2,eigenvärden[kvanttal-1]], 'black')
     plt.show()
     return(sumwave)
 
@@ -97,11 +97,14 @@ if False:
     brunnsbredd=float(input("Hur bred är brunnen? "))
     s=int(input("Hur stor matris? "))
     fältstyrka=float(input("Hur stor är fältstyrkan? "))
+    elektronmassa=float(input("Hur tung ? "))
+
+    fältstyrka /= brunnsbredd
 
     size=np.linspace(1,s,s, dtype=int)
 
 
-    M=energimatris(size, brunnsbredd, fältstyrka, elektronmassa)
+    M=energimatris(size, brunnsbredd, fältstyrka, elektronmassa, -1)
 
     eigenvärden=egenvarden(M)
     egenvector=egenvektor(M)
@@ -112,5 +115,5 @@ if False:
     for x in egenvector:
         print( str(x) + ", " )
 
-    kvanttal=3
-    waveplotting(egenvector, brunnsbredd, fältstyrka, size, kvanttal, eigenvärden)
+    kvanttal=1
+    waveplotting(egenvector, brunnsbredd, fältstyrka, size, kvanttal, eigenvärden, -1)

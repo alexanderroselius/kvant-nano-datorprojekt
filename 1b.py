@@ -2,6 +2,7 @@ import Bundnatillståndändligbrunn as BT
 import matplotlib.pyplot as plt
 import Matrisdiagonalisering as MD
 import numpy as np
+from matplotlib.ticker import FuncFormatter
 
 kvanttal = 1
 h=6.626*10**-34
@@ -63,7 +64,8 @@ def stördwaveplot(x_val, brunnsbredd,brunnsdjup, EgA,EL,m, value, n,size, egenv
     skev = np.zeros(len(x))
     for i in range(egenvektor.shape[0]):
         skev += egenvektor[i, 0] * np.sqrt(2/brunnsbredd) * np.sin((i+1)*np.pi*xs/brunnsbredd) 
-    sumwave = skev #+ B#Lägger till grunden av cos()
+    sumwave = skev + B#Lägger till grunden av cos()
+        #Ska man addera på B??
     sumwave /= np.sqrt(np.trapezoid(sumwave**2, x)) #Normerar funktionen
 
     amplitudskala = 0.05
@@ -102,76 +104,80 @@ def optolabb(brunnsdjup, brunnsbredd, me, mh, EgA, EgB):
     x_val=np.linspace(0,1000*(2*np.size(brunnsbredd)+2),1000*(2*np.size(brunnsbredd)+2))
     if True: #Ritar alla brunnar, ville bara kunna fälla bort det
         
-        waveplot(x_val, brunnsbredd[0], brunnsdjup,me,EgA,EeL[0], 500,1)
-        waveplot(x_val, brunnsbredd[1], brunnsdjup,me,EgA,EeL[1], 2500,1)
-        waveplot(x_val, brunnsbredd[2], brunnsdjup,me,EgA,EeL[2], 4500,1)
-        waveplot(x_val, brunnsbredd[3], brunnsdjup,me,EgA,EeL[3], 6500,1)
+        waveplot(x_val, brunnsbredd[0], brunnsdjup,me,EgA,EeL[0], 500,0)
+        waveplot(x_val, brunnsbredd[1], brunnsdjup,me,EgA,EeL[1], 2500,0)
+        waveplot(x_val, brunnsbredd[2], brunnsdjup,me,EgA,EeL[2], 4500,0)
+        waveplot(x_val, brunnsbredd[3], brunnsdjup,me,EgA,EeL[3], 6500,0)
 
-        waveplot(x_val, brunnsbredd[0], brunnsdjup,mh,EgA,EhL[0], 500,1, False)
-        waveplot(x_val, brunnsbredd[1], brunnsdjup,mh,EgA,EhL[1], 2500,1, False)
-        waveplot(x_val, brunnsbredd[2], brunnsdjup,mh,EgA,EhL[2], 4500,1,False)
-        waveplot(x_val, brunnsbredd[3], brunnsdjup,mh,EgA,EhL[3], 6500,1,False)
+        waveplot(x_val, brunnsbredd[0], brunnsdjup,mh,EgA,EhL[0], 500,0, False)
+        waveplot(x_val, brunnsbredd[1], brunnsdjup,mh,EgA,EhL[1], 2500,0, False)
+        waveplot(x_val, brunnsbredd[2], brunnsdjup,mh,EgA,EhL[2], 4500,0,False)
+        waveplot(x_val, brunnsbredd[3], brunnsdjup,mh,EgA,EhL[3], 6500,0,False)
 
         skalfaktor=0.25
         brunnsbredd=[x * skalfaktor for x in brunnsbredd]
 
         #Energinivåer elektron
-        ax[1].plot((x_val[500],x_val[500+int(brunnsbredd[0]*1000)]),(EeL[0]+EgA/2,EeL[0]+EgA/2), color='red')
-        ax[1].plot((x_val[2500],x_val[2500+int(brunnsbredd[1]*1000)]),(EeL[1]+EgA/2,EeL[1]+EgA/2), color='red')
-        ax[1].plot((x_val[4500],x_val[4500+int(brunnsbredd[2]*1000)]),(EeL[2]+EgA/2,EeL[2]+EgA/2), color='red')
-        ax[1].plot((x_val[6500],x_val[6500+int(brunnsbredd[3]*1000)]),(EeL[3]+EgA/2,EeL[3]+EgA/2), color='red')
+        ax[0].plot((x_val[500],x_val[500+int(brunnsbredd[0]*1000)]),(EeL[0]+EgA/2,EeL[0]+EgA/2), color='red')
+        ax[0].plot((x_val[2500],x_val[2500+int(brunnsbredd[1]*1000)]),(EeL[1]+EgA/2,EeL[1]+EgA/2), color='red')
+        ax[0].plot((x_val[4500],x_val[4500+int(brunnsbredd[2]*1000)]),(EeL[2]+EgA/2,EeL[2]+EgA/2), color='red')
+        ax[0].plot((x_val[6500],x_val[6500+int(brunnsbredd[3]*1000)]),(EeL[3]+EgA/2,EeL[3]+EgA/2), color='red')
 
         #Energinivåer hål
-        ax[1].plot((x_val[500],x_val[500+int(brunnsbredd[0]*1000)]),(-EgA/2-EhL[0],-EgA/2-EhL[0]), color='red')
-        ax[1].plot((x_val[2500],x_val[2500+int(brunnsbredd[1]*1000)]),(-EgA/2-EhL[1],-EgA/2-EhL[1]), color='red')
-        ax[1].plot((x_val[4500],x_val[4500+int(brunnsbredd[2]*1000)]),(-EgA/2-EhL[2],-EgA/2-EhL[2]), color='red')
-        ax[1].plot((x_val[6500],x_val[6500+int(brunnsbredd[3]*1000)]),(-EgA/2-EhL[3],-EgA/2-EhL[3]), color='red')
+        ax[0].plot((x_val[500],x_val[500+int(brunnsbredd[0]*1000)]),(-EgA/2-EhL[0],-EgA/2-EhL[0]), color='red')
+        ax[0].plot((x_val[2500],x_val[2500+int(brunnsbredd[1]*1000)]),(-EgA/2-EhL[1],-EgA/2-EhL[1]), color='red')
+        ax[0].plot((x_val[4500],x_val[4500+int(brunnsbredd[2]*1000)]),(-EgA/2-EhL[2],-EgA/2-EhL[2]), color='red')
+        ax[0].plot((x_val[6500],x_val[6500+int(brunnsbredd[3]*1000)]),(-EgA/2-EhL[3],-EgA/2-EhL[3]), color='red')
 
         #Övre kanten övre brunnar
-        ax[1].plot(x_val[0:500],np.linspace(0,0,500)+EgA/2, color='black')
-        ax[1].plot(x_val[500+int(brunnsbredd[0]*1000):2500],np.zeros(len(x_val[500+int(brunnsbredd[0]*1000):2500]))+EgA/2, color='black')
-        ax[1].plot(x_val[2500+int(brunnsbredd[1]*1000):4500],np.zeros(len(x_val[2500+int(brunnsbredd[1]*1000):4500]))+EgA/2, color='black')
-        ax[1].plot(x_val[4500+int(brunnsbredd[2]*1000):6500],np.zeros(len(x_val[4500+int(brunnsbredd[2]*1000):6500]))+EgA/2, color='black')
-        ax[1].plot(x_val[6500+int(brunnsbredd[3]*1000):8500],np.zeros(len(x_val[6500+int(brunnsbredd[3]*1000):8500]))+EgA/2, color='black')
+        ax[0].plot(x_val[0:500],np.linspace(0,0,500)+EgA/2, color='black')
+        ax[0].plot(x_val[500+int(brunnsbredd[0]*1000):2500],np.zeros(len(x_val[500+int(brunnsbredd[0]*1000):2500]))+EgA/2, color='black')
+        ax[0].plot(x_val[2500+int(brunnsbredd[1]*1000):4500],np.zeros(len(x_val[2500+int(brunnsbredd[1]*1000):4500]))+EgA/2, color='black')
+        ax[0].plot(x_val[4500+int(brunnsbredd[2]*1000):6500],np.zeros(len(x_val[4500+int(brunnsbredd[2]*1000):6500]))+EgA/2, color='black')
+        ax[0].plot(x_val[6500+int(brunnsbredd[3]*1000):8500],np.zeros(len(x_val[6500+int(brunnsbredd[3]*1000):8500]))+EgA/2, color='black')
 
         #Vertikala linjer övre brunnar
-        ax[1].plot((x_val[500], x_val[500]), (EgA/2, EgA/2-brunnsdjup), color='black')
-        ax[1].plot((x_val[500+int(brunnsbredd[0]*1000)], x_val[500+int(brunnsbredd[0]*1000)]), (EgA/2, EgA/2-brunnsdjup), color='black')
-        ax[1].plot((x_val[2500], x_val[2500]), (EgA/2, EgA/2-brunnsdjup), color='black')
-        ax[1].plot((x_val[2500+int(brunnsbredd[1]*1000)], x_val[2500+int(brunnsbredd[1]*1000)]), (EgA/2, EgA/2-brunnsdjup), color='black')
-        ax[1].plot((x_val[4500], x_val[4500]), (EgA/2, EgA/2-brunnsdjup), color='black')
-        ax[1].plot((x_val[4500+int(brunnsbredd[2]*1000)], x_val[4500+int(brunnsbredd[2]*1000)]), (EgA/2, EgA/2-brunnsdjup), color='black')
-        ax[1].plot((x_val[6500], x_val[6500]), (EgA/2, EgA/2-brunnsdjup), color='black')
-        ax[1].plot((x_val[6500+int(brunnsbredd[3]*1000)], x_val[6500+int(brunnsbredd[3]*1000)]), (EgA/2, EgA/2-brunnsdjup), color='black')
+        ax[0].plot((x_val[500], x_val[500]), (EgA/2, EgA/2-brunnsdjup), color='black')
+        ax[0].plot((x_val[500+int(brunnsbredd[0]*1000)], x_val[500+int(brunnsbredd[0]*1000)]), (EgA/2, EgA/2-brunnsdjup), color='black')
+        ax[0].plot((x_val[2500], x_val[2500]), (EgA/2, EgA/2-brunnsdjup), color='black')
+        ax[0].plot((x_val[2500+int(brunnsbredd[1]*1000)], x_val[2500+int(brunnsbredd[1]*1000)]), (EgA/2, EgA/2-brunnsdjup), color='black')
+        ax[0].plot((x_val[4500], x_val[4500]), (EgA/2, EgA/2-brunnsdjup), color='black')
+        ax[0].plot((x_val[4500+int(brunnsbredd[2]*1000)], x_val[4500+int(brunnsbredd[2]*1000)]), (EgA/2, EgA/2-brunnsdjup), color='black')
+        ax[0].plot((x_val[6500], x_val[6500]), (EgA/2, EgA/2-brunnsdjup), color='black')
+        ax[0].plot((x_val[6500+int(brunnsbredd[3]*1000)], x_val[6500+int(brunnsbredd[3]*1000)]), (EgA/2, EgA/2-brunnsdjup), color='black')
 
         #Toppen av nedre brunnar
-        ax[1].plot(x_val[0:500],np.linspace(0,0,500)-EgA/2, color='black')
-        ax[1].plot(x_val[500+int(brunnsbredd[0]*1000):2500],np.zeros(len(x_val[500+int(brunnsbredd[0]*1000):2500]))-EgA/2, color='black')
-        ax[1].plot(x_val[2500+int(brunnsbredd[1]*1000):4500],np.zeros(len(x_val[2500+int(brunnsbredd[1]*1000):4500]))-EgA/2, color='black')
-        ax[1].plot(x_val[4500+int(brunnsbredd[2]*1000):6500],np.zeros(len(x_val[4500+int(brunnsbredd[2]*1000):6500]))-EgA/2, color='black')
-        ax[1].plot(x_val[6500+int(brunnsbredd[3]*1000):8500],np.zeros(len(x_val[6500+int(brunnsbredd[3]*1000):8500]))-EgA/2, color='black')
+        ax[0].plot(x_val[0:500],np.linspace(0,0,500)-EgA/2, color='black')
+        ax[0].plot(x_val[500+int(brunnsbredd[0]*1000):2500],np.zeros(len(x_val[500+int(brunnsbredd[0]*1000):2500]))-EgA/2, color='black')
+        ax[0].plot(x_val[2500+int(brunnsbredd[1]*1000):4500],np.zeros(len(x_val[2500+int(brunnsbredd[1]*1000):4500]))-EgA/2, color='black')
+        ax[0].plot(x_val[4500+int(brunnsbredd[2]*1000):6500],np.zeros(len(x_val[4500+int(brunnsbredd[2]*1000):6500]))-EgA/2, color='black')
+        ax[0].plot(x_val[6500+int(brunnsbredd[3]*1000):8500],np.zeros(len(x_val[6500+int(brunnsbredd[3]*1000):8500]))-EgA/2, color='black')
 
         #Botten i övre brunnar
-        ax[1].plot(x_val[500:500+int(brunnsbredd[0]*1000)],np.linspace(0,0,int(brunnsbredd[0]*1000))+EgA/2-brunnsdjup, color='black')
-        ax[1].plot(x_val[2500:2500+int(brunnsbredd[1]*1000)],np.linspace(0,0,int(brunnsbredd[1]*1000))+EgA/2-brunnsdjup, color='black')
-        ax[1].plot(x_val[4500:4500+int(brunnsbredd[2]*1000)],np.linspace(0,0,int(brunnsbredd[2]*1000))+EgA/2-brunnsdjup, color='black')
-        ax[1].plot(x_val[6500:6500+int(brunnsbredd[3]*1000)],np.linspace(0,0,int(brunnsbredd[3]*1000))+EgA/2-brunnsdjup, color='black')
+        ax[0].plot(x_val[500:500+int(brunnsbredd[0]*1000)],np.linspace(0,0,int(brunnsbredd[0]*1000))+EgA/2-brunnsdjup, color='black')
+        ax[0].plot(x_val[2500:2500+int(brunnsbredd[1]*1000)],np.linspace(0,0,int(brunnsbredd[1]*1000))+EgA/2-brunnsdjup, color='black')
+        ax[0].plot(x_val[4500:4500+int(brunnsbredd[2]*1000)],np.linspace(0,0,int(brunnsbredd[2]*1000))+EgA/2-brunnsdjup, color='black')
+        ax[0].plot(x_val[6500:6500+int(brunnsbredd[3]*1000)],np.linspace(0,0,int(brunnsbredd[3]*1000))+EgA/2-brunnsdjup, color='black')
 
         #Botten i nedre brunnar
-        ax[1].plot(x_val[500:500+int(brunnsbredd[0]*1000)],np.linspace(0,0,int(brunnsbredd[0]*1000))-EgA/2+brunnsdjup, color='black')
-        ax[1].plot(x_val[2500:2500+int(brunnsbredd[1]*1000)],np.linspace(0,0,int(brunnsbredd[1]*1000))-EgA/2+brunnsdjup, color='black')
-        ax[1].plot(x_val[4500:4500+int(brunnsbredd[2]*1000)],np.linspace(0,0,int(brunnsbredd[2]*1000))-EgA/2+brunnsdjup, color='black')
-        ax[1].plot(x_val[6500:6500+int(brunnsbredd[3]*1000)],np.linspace(0,0,int(brunnsbredd[3]*1000))-EgA/2+brunnsdjup, color='black')
+        ax[0].plot(x_val[500:500+int(brunnsbredd[0]*1000)],np.linspace(0,0,int(brunnsbredd[0]*1000))-EgA/2+brunnsdjup, color='black')
+        ax[0].plot(x_val[2500:2500+int(brunnsbredd[1]*1000)],np.linspace(0,0,int(brunnsbredd[1]*1000))-EgA/2+brunnsdjup, color='black')
+        ax[0].plot(x_val[4500:4500+int(brunnsbredd[2]*1000)],np.linspace(0,0,int(brunnsbredd[2]*1000))-EgA/2+brunnsdjup, color='black')
+        ax[0].plot(x_val[6500:6500+int(brunnsbredd[3]*1000)],np.linspace(0,0,int(brunnsbredd[3]*1000))-EgA/2+brunnsdjup, color='black')
 
         #Vertikala linjer nedre brunnar
-        ax[1].plot((x_val[500], x_val[500]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
-        ax[1].plot((x_val[500+int(brunnsbredd[0]*1000)], x_val[500+int(brunnsbredd[0]*1000)]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
-        ax[1].plot((x_val[2500], x_val[2500]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
-        ax[1].plot((x_val[2500+int(brunnsbredd[1]*1000)], x_val[2500+int(brunnsbredd[1]*1000)]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
-        ax[1].plot((x_val[4500], x_val[4500]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
-        ax[1].plot((x_val[4500+int(brunnsbredd[2]*1000)], x_val[4500+int(brunnsbredd[2]*1000)]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
-        ax[1].plot((x_val[6500], x_val[6500]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
-        ax[1].plot((x_val[6500+int(brunnsbredd[3]*1000)], x_val[6500+int(brunnsbredd[3]*1000)]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+        ax[0].plot((x_val[500], x_val[500]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+        ax[0].plot((x_val[500+int(brunnsbredd[0]*1000)], x_val[500+int(brunnsbredd[0]*1000)]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+        ax[0].plot((x_val[2500], x_val[2500]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+        ax[0].plot((x_val[2500+int(brunnsbredd[1]*1000)], x_val[2500+int(brunnsbredd[1]*1000)]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+        ax[0].plot((x_val[4500], x_val[4500]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+        ax[0].plot((x_val[4500+int(brunnsbredd[2]*1000)], x_val[4500+int(brunnsbredd[2]*1000)]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+        ax[0].plot((x_val[6500], x_val[6500]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+        ax[0].plot((x_val[6500+int(brunnsbredd[3]*1000)], x_val[6500+int(brunnsbredd[3]*1000)]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+    
+        ax[0].xaxis.set_major_formatter(FuncFormatter(lambda x, pos: f"{x / 250:g}"))
+        ax[0].set_xlabel("nm")
+    
     return Eemi
 
 def spänningoptolabb(brunnsdjup, brunnsbredd, me, mh, EgA, EgB, spänningsfall):
@@ -228,78 +234,81 @@ def spänningoptolabb(brunnsdjup, brunnsbredd, me, mh, EgA, EgB, spänningsfall)
     x_val=np.linspace(0,1000*(2*np.size(brunnsbredd)+2),1000*(2*np.size(brunnsbredd)+2))
     if True: #Ritar alla brunnar, ville bara kunna fälla bort det
 
-        stördwaveplot(x_val, brunnsbredd[0], brunnsdjup,EgA,EeL[0],me, 500,0, size, elektronvektorer[0], potential_e[0])
-        stördwaveplot(x_val, brunnsbredd[1], brunnsdjup,EgA,EeL[1],me, 2500,0, size, elektronvektorer[1], potential_e[1])
-        stördwaveplot(x_val, brunnsbredd[2], brunnsdjup,EgA,EeL[2],me, 4500,0, size, elektronvektorer[2], potential_e[2])
-        stördwaveplot(x_val, brunnsbredd[3], brunnsdjup,EgA,EeL[3],me, 6500,0, size, elektronvektorer[3], potential_e[3])
+        stördwaveplot(x_val, brunnsbredd[0], brunnsdjup,EgA,EeL[0],me, 500,1, size, elektronvektorer[0], potential_e[0])
+        stördwaveplot(x_val, brunnsbredd[1], brunnsdjup,EgA,EeL[1],me, 2500,1, size, elektronvektorer[1], potential_e[1])
+        stördwaveplot(x_val, brunnsbredd[2], brunnsdjup,EgA,EeL[2],me, 4500,1, size, elektronvektorer[2], potential_e[2])
+        stördwaveplot(x_val, brunnsbredd[3], brunnsdjup,EgA,EeL[3],me, 6500,1, size, elektronvektorer[3], potential_e[3])
 
-        stördwaveplot(x_val, brunnsbredd[0], brunnsdjup,EgA,EhL[0],me, 500,0, size, hålvektorer[0], potential_h[0], False)
-        stördwaveplot(x_val, brunnsbredd[1], brunnsdjup,EgA,EhL[1],me, 2500,0, size, hålvektorer[1], potential_h[1], False)
-        stördwaveplot(x_val, brunnsbredd[2], brunnsdjup,EgA,EhL[2],me, 4500,0, size, hålvektorer[2], potential_h[2], False)
-        stördwaveplot(x_val, brunnsbredd[3], brunnsdjup,EgA,EhL[3],me, 6500,0, size, hålvektorer[3], potential_h[3], False)
+        stördwaveplot(x_val, brunnsbredd[0], brunnsdjup,EgA,EhL[0],mh, 500,1, size, hålvektorer[0], potential_h[0], False)
+        stördwaveplot(x_val, brunnsbredd[1], brunnsdjup,EgA,EhL[1],mh, 2500,1, size, hålvektorer[1], potential_h[1], False)
+        stördwaveplot(x_val, brunnsbredd[2], brunnsdjup,EgA,EhL[2],mh, 4500,1, size, hålvektorer[2], potential_h[2], False)
+        stördwaveplot(x_val, brunnsbredd[3], brunnsdjup,EgA,EhL[3],mh, 6500,1, size, hålvektorer[3], potential_h[3], False)
 
         skalfaktor=0.25
 
         brunnsbredd_plot=[x * skalfaktor for x in brunnsbredd]
 
         #Energinivåer elektron
-        ax[0].plot((x_val[500],x_val[500+int(brunnsbredd_plot[0]*1000)]),(EeL[0]+EgA/2+potential_e[0],)*2, color='red')
-        ax[0].plot((x_val[2500],x_val[2500+int(brunnsbredd_plot[1]*1000)]),(EeL[1]+EgA/2+potential_e[1],)*2, color='red')
-        ax[0].plot((x_val[4500],x_val[4500+int(brunnsbredd_plot[2]*1000)]),(EeL[2]+EgA/2+potential_e[2],)*2, color='red')
-        ax[0].plot((x_val[6500],x_val[6500+int(brunnsbredd_plot[3]*1000)]),(EeL[3]+EgA/2+potential_e[3],)*2, color='red')
+        ax[1].plot((x_val[500],x_val[500+int(brunnsbredd_plot[0]*1000)]),(EeL[0]+EgA/2+potential_e[0],)*2, color='red')
+        ax[1].plot((x_val[2500],x_val[2500+int(brunnsbredd_plot[1]*1000)]),(EeL[1]+EgA/2+potential_e[1],)*2, color='red')
+        ax[1].plot((x_val[4500],x_val[4500+int(brunnsbredd_plot[2]*1000)]),(EeL[2]+EgA/2+potential_e[2],)*2, color='red')
+        ax[1].plot((x_val[6500],x_val[6500+int(brunnsbredd_plot[3]*1000)]),(EeL[3]+EgA/2+potential_e[3],)*2, color='red')
 
         #Energinivåer hål
-        ax[0].plot((x_val[500],x_val[500+int(brunnsbredd_plot[0]*1000)]),(-EhL[0]-EgA/2-potential_h[0],)*2, color='red')
-        ax[0].plot((x_val[2500],x_val[2500+int(brunnsbredd_plot[1]*1000)]),(-EhL[1]-EgA/2-potential_h[1],)*2, color='red')
-        ax[0].plot((x_val[4500],x_val[4500+int(brunnsbredd_plot[2]*1000)]),(-EhL[2]-EgA/2-potential_h[2],)*2, color='red')
-        ax[0].plot((x_val[6500],x_val[6500+int(brunnsbredd_plot[3]*1000)]),(-EhL[3]-EgA/2-potential_h[3],)*2, color='red')
+        ax[1].plot((x_val[500],x_val[500+int(brunnsbredd_plot[0]*1000)]),(-EhL[0]-EgA/2-potential_h[0],)*2, color='red')
+        ax[1].plot((x_val[2500],x_val[2500+int(brunnsbredd_plot[1]*1000)]),(-EhL[1]-EgA/2-potential_h[1],)*2, color='red')
+        ax[1].plot((x_val[4500],x_val[4500+int(brunnsbredd_plot[2]*1000)]),(-EhL[2]-EgA/2-potential_h[2],)*2, color='red')
+        ax[1].plot((x_val[6500],x_val[6500+int(brunnsbredd_plot[3]*1000)]),(-EhL[3]-EgA/2-potential_h[3],)*2, color='red')
 
         #Övre kanten övre brunnar
-        ax[0].plot(x_val[0:500],np.linspace(0,0,500)+EgA/2, color='black')
-        ax[0].plot(x_val[500+int(brunnsbredd_plot[0]*1000):2500],np.linspace(0,0,len(x_val[500+int(brunnsbredd_plot[0]*1000):2500]))+EgA/2-F*brunnsbredd[0], color='black')
-        ax[0].plot(x_val[2500+int(brunnsbredd_plot[1]*1000):4500],np.zeros(len(x_val[2500+int(brunnsbredd_plot[1]*1000):4500]))+EgA/2-(F * sum(brunnsbredd[:2])), color='black')
-        ax[0].plot(x_val[4500+int(brunnsbredd_plot[2]*1000):6500],np.zeros(len(x_val[4500+int(brunnsbredd_plot[2]*1000):6500]))+EgA/2-(F * sum(brunnsbredd[:3])), color='black')
-        ax[0].plot(x_val[6500+int(brunnsbredd_plot[3]*1000):8500],np.zeros(len(x_val[6500+int(brunnsbredd_plot[3]*1000):8500]))+EgA/2-(F * sum(brunnsbredd[:4])), color='black')
+        ax[1].plot(x_val[0:500],np.linspace(0,0,500)+EgA/2, color='black')
+        ax[1].plot(x_val[500+int(brunnsbredd_plot[0]*1000):2500],np.linspace(0,0,len(x_val[500+int(brunnsbredd_plot[0]*1000):2500]))+EgA/2-F*brunnsbredd[0], color='black')
+        ax[1].plot(x_val[2500+int(brunnsbredd_plot[1]*1000):4500],np.zeros(len(x_val[2500+int(brunnsbredd_plot[1]*1000):4500]))+EgA/2-(F * sum(brunnsbredd[:2])), color='black')
+        ax[1].plot(x_val[4500+int(brunnsbredd_plot[2]*1000):6500],np.zeros(len(x_val[4500+int(brunnsbredd_plot[2]*1000):6500]))+EgA/2-(F * sum(brunnsbredd[:3])), color='black')
+        ax[1].plot(x_val[6500+int(brunnsbredd_plot[3]*1000):8500],np.zeros(len(x_val[6500+int(brunnsbredd_plot[3]*1000):8500]))+EgA/2-(F * sum(brunnsbredd[:4])), color='black')
 
         #Vertikala linjer övre brunnar
-        ax[0].plot((x_val[500], x_val[500]), (EgA/2, EgA/2-brunnsdjup), color='black')
-        ax[0].plot((x_val[500+int(brunnsbredd_plot[0]*1000)], x_val[500+int(brunnsbredd_plot[0]*1000)]), (EgA/2-F*brunnsbredd[0], EgA/2-brunnsdjup-F*brunnsbredd[0]), color='black')
-        ax[0].plot((x_val[2500], x_val[2500]), (EgA/2-F*brunnsbredd[0], EgA/2-brunnsdjup-F*brunnsbredd[0]), color='black')
-        ax[0].plot((x_val[2500+int(brunnsbredd_plot[1]*1000)], x_val[2500+int(brunnsbredd_plot[1]*1000)]), (EgA/2-(F * sum(brunnsbredd[:2])), EgA/2-brunnsdjup-(F * sum(brunnsbredd[:2]))), color='black')
-        ax[0].plot((x_val[4500], x_val[4500]), (EgA/2-(F * sum(brunnsbredd[:2])), EgA/2-brunnsdjup-(F * sum(brunnsbredd[:2]))), color='black')
-        ax[0].plot((x_val[4500+int(brunnsbredd_plot[2]*1000)], x_val[4500+int(brunnsbredd_plot[2]*1000)]), (EgA/2-(F * sum(brunnsbredd[:3])), EgA/2-brunnsdjup-(F * sum(brunnsbredd[:3]))), color='black')
-        ax[0].plot((x_val[6500], x_val[6500]), (EgA/2-(F * sum(brunnsbredd[:3])), EgA/2-brunnsdjup-(F * sum(brunnsbredd[:3]))), color='black')
-        ax[0].plot((x_val[6500+int(brunnsbredd_plot[3]*1000)], x_val[6500+int(brunnsbredd_plot[3]*1000)]), (EgA/2-(F * sum(brunnsbredd[:4])), EgA/2-brunnsdjup-(F * sum(brunnsbredd[:4]))), color='black')
+        ax[1].plot((x_val[500], x_val[500]), (EgA/2, EgA/2-brunnsdjup), color='black')
+        ax[1].plot((x_val[500+int(brunnsbredd_plot[0]*1000)], x_val[500+int(brunnsbredd_plot[0]*1000)]), (EgA/2-F*brunnsbredd[0], EgA/2-brunnsdjup-F*brunnsbredd[0]), color='black')
+        ax[1].plot((x_val[2500], x_val[2500]), (EgA/2-F*brunnsbredd[0], EgA/2-brunnsdjup-F*brunnsbredd[0]), color='black')
+        ax[1].plot((x_val[2500+int(brunnsbredd_plot[1]*1000)], x_val[2500+int(brunnsbredd_plot[1]*1000)]), (EgA/2-(F * sum(brunnsbredd[:2])), EgA/2-brunnsdjup-(F * sum(brunnsbredd[:2]))), color='black')
+        ax[1].plot((x_val[4500], x_val[4500]), (EgA/2-(F * sum(brunnsbredd[:2])), EgA/2-brunnsdjup-(F * sum(brunnsbredd[:2]))), color='black')
+        ax[1].plot((x_val[4500+int(brunnsbredd_plot[2]*1000)], x_val[4500+int(brunnsbredd_plot[2]*1000)]), (EgA/2-(F * sum(brunnsbredd[:3])), EgA/2-brunnsdjup-(F * sum(brunnsbredd[:3]))), color='black')
+        ax[1].plot((x_val[6500], x_val[6500]), (EgA/2-(F * sum(brunnsbredd[:3])), EgA/2-brunnsdjup-(F * sum(brunnsbredd[:3]))), color='black')
+        ax[1].plot((x_val[6500+int(brunnsbredd_plot[3]*1000)], x_val[6500+int(brunnsbredd_plot[3]*1000)]), (EgA/2-(F * sum(brunnsbredd[:4])), EgA/2-brunnsdjup-(F * sum(brunnsbredd[:4]))), color='black')
 
         #Toppen av nedre brunnar
-        ax[0].plot(x_val[0:500],np.linspace(0,0,500)-EgA/2, color='black')
-        ax[0].plot(x_val[500+int(brunnsbredd_plot[0]*1000):2500],np.zeros(len(x_val[500+int(brunnsbredd_plot[0]*1000):2500]))-EgA/2-F*brunnsbredd[0], color='black')
-        ax[0].plot(x_val[2500+int(brunnsbredd_plot[1]*1000):4500],np.zeros(len(x_val[2500+int(brunnsbredd_plot[1]*1000):4500]))-EgA/2-(F * sum(brunnsbredd[:2])), color='black')
-        ax[0].plot(x_val[4500+int(brunnsbredd_plot[2]*1000):6500],np.zeros(len(x_val[4500+int(brunnsbredd_plot[2]*1000):6500]))-EgA/2-(F * sum(brunnsbredd[:3])), color='black')
-        ax[0].plot(x_val[6500+int(brunnsbredd_plot[3]*1000):8500],np.zeros(len(x_val[6500+int(brunnsbredd_plot[3]*1000):8500]))-EgA/2-(F * sum(brunnsbredd[:4])), color='black')
+        ax[1].plot(x_val[0:500],np.linspace(0,0,500)-EgA/2, color='black')
+        ax[1].plot(x_val[500+int(brunnsbredd_plot[0]*1000):2500],np.zeros(len(x_val[500+int(brunnsbredd_plot[0]*1000):2500]))-EgA/2-F*brunnsbredd[0], color='black')
+        ax[1].plot(x_val[2500+int(brunnsbredd_plot[1]*1000):4500],np.zeros(len(x_val[2500+int(brunnsbredd_plot[1]*1000):4500]))-EgA/2-(F * sum(brunnsbredd[:2])), color='black')
+        ax[1].plot(x_val[4500+int(brunnsbredd_plot[2]*1000):6500],np.zeros(len(x_val[4500+int(brunnsbredd_plot[2]*1000):6500]))-EgA/2-(F * sum(brunnsbredd[:3])), color='black')
+        ax[1].plot(x_val[6500+int(brunnsbredd_plot[3]*1000):8500],np.zeros(len(x_val[6500+int(brunnsbredd_plot[3]*1000):8500]))-EgA/2-(F * sum(brunnsbredd[:4])), color='black')
         
         #Botten i övre brunnar
-        ax[0].plot(x_val[500:500+int(brunnsbredd_plot[0]*1000)],np.linspace(0,-F*brunnsbredd[0],int(brunnsbredd_plot[0]*1000))+EgA/2-brunnsdjup, color='black')
-        ax[0].plot(x_val[2500:2500+int(brunnsbredd_plot[1]*1000)],np.linspace(-F*brunnsbredd[0],-(F * sum(brunnsbredd[:2])),int(brunnsbredd_plot[1]*1000))+EgA/2-brunnsdjup, color='black')
-        ax[0].plot(x_val[4500:4500+int(brunnsbredd_plot[2]*1000)],np.linspace(-(F * sum(brunnsbredd[:2])),-(F * sum(brunnsbredd[:3])),int(brunnsbredd_plot[2]*1000))+EgA/2-brunnsdjup, color='black')
-        ax[0].plot(x_val[6500:6500+int(brunnsbredd_plot[3]*1000)],np.linspace(-(F * sum(brunnsbredd[:3])),-(F * sum(brunnsbredd[:4])),int(brunnsbredd_plot[3]*1000))+EgA/2-brunnsdjup, color='black')
+        ax[1].plot(x_val[500:500+int(brunnsbredd_plot[0]*1000)],np.linspace(0,-F*brunnsbredd[0],int(brunnsbredd_plot[0]*1000))+EgA/2-brunnsdjup, color='black')
+        ax[1].plot(x_val[2500:2500+int(brunnsbredd_plot[1]*1000)],np.linspace(-F*brunnsbredd[0],-(F * sum(brunnsbredd[:2])),int(brunnsbredd_plot[1]*1000))+EgA/2-brunnsdjup, color='black')
+        ax[1].plot(x_val[4500:4500+int(brunnsbredd_plot[2]*1000)],np.linspace(-(F * sum(brunnsbredd[:2])),-(F * sum(brunnsbredd[:3])),int(brunnsbredd_plot[2]*1000))+EgA/2-brunnsdjup, color='black')
+        ax[1].plot(x_val[6500:6500+int(brunnsbredd_plot[3]*1000)],np.linspace(-(F * sum(brunnsbredd[:3])),-(F * sum(brunnsbredd[:4])),int(brunnsbredd_plot[3]*1000))+EgA/2-brunnsdjup, color='black')
 
         #Botten i nedre brunnar
-        ax[0].plot(x_val[500:500+int(brunnsbredd_plot[0]*1000)],np.linspace(0,-F*brunnsbredd[0],int(brunnsbredd_plot[0]*1000))-EgA/2+brunnsdjup, color='black')
-        ax[0].plot(x_val[2500:2500+int(brunnsbredd_plot[1]*1000)],np.linspace(-F*brunnsbredd[0],-(F * sum(brunnsbredd[:2])),int(brunnsbredd_plot[1]*1000))-EgA/2+brunnsdjup, color='black')
-        ax[0].plot(x_val[4500:4500+int(brunnsbredd_plot[2]*1000)],np.linspace(-(F * sum(brunnsbredd[:2])),-(F * sum(brunnsbredd[:3])),int(brunnsbredd_plot[2]*1000))-EgA/2+brunnsdjup, color='black')
-        ax[0].plot(x_val[6500:6500+int(brunnsbredd_plot[3]*1000)],np.linspace(-(F * sum(brunnsbredd[:3])),-(F * sum(brunnsbredd[:4])),int(brunnsbredd_plot[3]*1000))-EgA/2+brunnsdjup, color='black')
+        ax[1].plot(x_val[500:500+int(brunnsbredd_plot[0]*1000)],np.linspace(0,-F*brunnsbredd[0],int(brunnsbredd_plot[0]*1000))-EgA/2+brunnsdjup, color='black')
+        ax[1].plot(x_val[2500:2500+int(brunnsbredd_plot[1]*1000)],np.linspace(-F*brunnsbredd[0],-(F * sum(brunnsbredd[:2])),int(brunnsbredd_plot[1]*1000))-EgA/2+brunnsdjup, color='black')
+        ax[1].plot(x_val[4500:4500+int(brunnsbredd_plot[2]*1000)],np.linspace(-(F * sum(brunnsbredd[:2])),-(F * sum(brunnsbredd[:3])),int(brunnsbredd_plot[2]*1000))-EgA/2+brunnsdjup, color='black')
+        ax[1].plot(x_val[6500:6500+int(brunnsbredd_plot[3]*1000)],np.linspace(-(F * sum(brunnsbredd[:3])),-(F * sum(brunnsbredd[:4])),int(brunnsbredd_plot[3]*1000))-EgA/2+brunnsdjup, color='black')
 
         #Vertikala linjer nedre brunnar
-        ax[0].plot((x_val[500], x_val[500]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
-        ax[0].plot((x_val[500+int(brunnsbredd_plot[0]*1000)], x_val[500+int(brunnsbredd_plot[0]*1000)]), (-EgA/2-F*brunnsbredd[0], -EgA/2+brunnsdjup-F*brunnsbredd[0]), color='black')
-        ax[0].plot((x_val[2500], x_val[2500]), (-EgA/2-F*brunnsbredd[0], -EgA/2+brunnsdjup-F*brunnsbredd[0]), color='black')
-        ax[0].plot((x_val[2500+int(brunnsbredd_plot[1]*1000)], x_val[2500+int(brunnsbredd_plot[1]*1000)]), (-EgA/2-(F * sum(brunnsbredd[:2])), -EgA/2+brunnsdjup-(F * sum(brunnsbredd[:2]))), color='black')
-        ax[0].plot((x_val[4500], x_val[4500]), (-EgA/2-(F * sum(brunnsbredd[:2])), -EgA/2+brunnsdjup-(F * sum(brunnsbredd[:2]))), color='black')
-        ax[0].plot((x_val[4500+int(brunnsbredd_plot[2]*1000)], x_val[4500+int(brunnsbredd_plot[2]*1000)]), (-EgA/2-(F * sum(brunnsbredd[:3])), -EgA/2+brunnsdjup-(F * sum(brunnsbredd[:3]))), color='black')
-        ax[0].plot((x_val[6500], x_val[6500]), (-EgA/2-(F * sum(brunnsbredd[:3])), -EgA/2+brunnsdjup-(F * sum(brunnsbredd[:3]))), color='black')
-        ax[0].plot((x_val[6500+int(brunnsbredd_plot[3]*1000)], x_val[6500+int(brunnsbredd_plot[3]*1000)]), (-EgA/2-(F * sum(brunnsbredd[:4])), -EgA/2+brunnsdjup-(F * sum(brunnsbredd[:4]))), color='black')
-    
+        ax[1].plot((x_val[500], x_val[500]), (-EgA/2, -EgA/2+brunnsdjup), color='black')
+        ax[1].plot((x_val[500+int(brunnsbredd_plot[0]*1000)], x_val[500+int(brunnsbredd_plot[0]*1000)]), (-EgA/2-F*brunnsbredd[0], -EgA/2+brunnsdjup-F*brunnsbredd[0]), color='black')
+        ax[1].plot((x_val[2500], x_val[2500]), (-EgA/2-F*brunnsbredd[0], -EgA/2+brunnsdjup-F*brunnsbredd[0]), color='black')
+        ax[1].plot((x_val[2500+int(brunnsbredd_plot[1]*1000)], x_val[2500+int(brunnsbredd_plot[1]*1000)]), (-EgA/2-(F * sum(brunnsbredd[:2])), -EgA/2+brunnsdjup-(F * sum(brunnsbredd[:2]))), color='black')
+        ax[1].plot((x_val[4500], x_val[4500]), (-EgA/2-(F * sum(brunnsbredd[:2])), -EgA/2+brunnsdjup-(F * sum(brunnsbredd[:2]))), color='black')
+        ax[1].plot((x_val[4500+int(brunnsbredd_plot[2]*1000)], x_val[4500+int(brunnsbredd_plot[2]*1000)]), (-EgA/2-(F * sum(brunnsbredd[:3])), -EgA/2+brunnsdjup-(F * sum(brunnsbredd[:3]))), color='black')
+        ax[1].plot((x_val[6500], x_val[6500]), (-EgA/2-(F * sum(brunnsbredd[:3])), -EgA/2+brunnsdjup-(F * sum(brunnsbredd[:3]))), color='black')
+        ax[1].plot((x_val[6500+int(brunnsbredd_plot[3]*1000)], x_val[6500+int(brunnsbredd_plot[3]*1000)]), (-EgA/2-(F * sum(brunnsbredd[:4])), -EgA/2+brunnsdjup-(F * sum(brunnsbredd[:4]))), color='black')
+
+        ax[1].xaxis.set_major_formatter(FuncFormatter(lambda x, pos: f"{x / 250:g}"))
+        ax[1].set_xlabel("nm")
+
     return Eemi
 
 fig, ax = plt.subplots(1, 2,figsize=(12, 6))
@@ -308,7 +317,7 @@ asking=False
 brunnsbredd=np.array(4, dtype=float)
 
 brunnsbredd= [3.6, 2.8, 1.8, 1.4]
-spänningsfall=0.15
+spänningsfall=0.4
 
 if asking:
     brunnsdjup=float(input("Hur djup är elektronbrunnen, eV? "))
@@ -325,13 +334,14 @@ if asking:
     spänningoptolabb(brunnsdjup,brunnsbredd, elektronmassaelektron, elektronmassahål, bandgapA, bandgapB)
 
 
-brunnsbredd= [3.6, 2.8, 1.8, 1.4]
+brunnsbredd= [3.6725, 2.825, 1.9775, 1.4125]
 
 print(optolabb(0.2,brunnsbredd, 0.067, 0.48, 1.96, 1.52))
 energi=optolabb(0.2,brunnsbredd, 0.067, 0.48, 1.96, 1.52)
 
 for x in energi:
     print(str(round(10**9*h*c/(1.602*10**-19*x), 2)) + " nm", end=' ') #Printar våglängden för brunnarna utan extra spänning
+
 energispänning=spänningoptolabb(0.2,brunnsbredd,0.067, 0.48, 1.96, 1.52, spänningsfall)
 print()
 for x in energispänning:
