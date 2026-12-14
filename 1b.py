@@ -54,17 +54,22 @@ def waveplot(x_val, brunnsbredd, brunnsdjup, me, EgA, EL, value,n, elektron=True
 def stördwaveplot(x_val, brunnsbredd,brunnsdjup, EgA,EL,m, value, n,size, egenvektor,potential, elektron=True):
     a = brunnsbredd / 2
     x = np.linspace(-a, a, 1000) 
-    xs = x + a   
+    xsin = x + a   
 
     #Något form av försök att kombinera det ändliga cosinus med skevheten som fås av en oändlig brunn med spänning
-
+    k = np.sqrt(2*m*0.51*10**6*(EL+brunnsdjup)/197**2)
+    k1 = np.sqrt(2*m*0.51*10**6*(-EL)/197**2)
+    B = 1/np.sqrt(a + np.sin(2*k*a)/(2*k) + np.cos(k*a)**2/k1)
+    D1 = B*np.cos(k*a)
+    '''
     k  = np.sqrt(2*m*0.51e6*(EL + brunnsdjup))/197
     B  = np.cos(k*x)
+    '''
 
     skev = np.zeros(len(x))
     for i in range(egenvektor.shape[0]):
-        skev += egenvektor[i, 0] * np.sqrt(2/brunnsbredd) * np.sin((i+1)*np.pi*xs/brunnsbredd) 
-    sumwave = skev + B#Lägger till grunden av cos()
+        skev += egenvektor[i, 0] * np.sqrt(2/brunnsbredd) * np.sin((i+1)*np.pi*xsin/brunnsbredd) 
+    sumwave = skev + D1#Lägger till grunden av cos()
         #Ska man addera på B??
     sumwave /= np.sqrt(np.trapezoid(sumwave**2, x)) #Normerar funktionen
 
