@@ -13,7 +13,7 @@ def ändlig_korrektion(brunnsdjup, brunnsbredd, m):
 
 def energier_med_fält(brunnsdjup, brunnsbredd, m, F, q, N=20):
     size = np.arange(1, N + 1)                      #Skapar hur stor matrisen ska vara
-    M = energimatris(size, brunnsbredd, F, m, q)    #Tar fram hur stor den matrisen hade varit om det varit för en oändlig brunn
+    M = energimatris(size, brunnsbredd, F, m, q, False)    #Tar fram hur stor den matrisen hade varit om det varit för en oändlig brunn
     E, C = np.linalg.eigh(M)                        #Hämtar energinivåerna och egenvektorerna
     skillnad = ändlig_korrektion(brunnsdjup, brunnsbredd, m) #Energiskillnaden mellan de bundna tillstånden
     E_korr = E[0] + skillnad                        #Justerar energin i det första bundna tillståndet som fås från matrisen med ungefär hur mycket det ska sänkas för att bli ett "ändligt" tillstånd
@@ -51,8 +51,8 @@ def energimatris(size, brunnsbredd, fältstyrka, elektronmassa, laddning, brunns
     else:
         En = BT.intersections(brunnsdjup,brunnsbredd/2,elektronmassa,False)
 
-        antal = len(En)
-        size = np.arange(1, antal + 1)
+        #antal = len(En)
+    size = np.arange(1, antal + 1)
     M1 = np.diag(En)
 
     # Störningsmatris
