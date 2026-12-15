@@ -353,6 +353,6 @@ for x in energispänning:
     print(str(round(10**9*h*c/(1.602*10**-19*x),2)) + "nm", end=' ') #Printar våglängden för brunnarna med spänning
 print()
 for x in range(1,5):
-    print(str(round(10**9*h*c/(1.602*10**-19*energi[x])-10**9*h*c/(1.602*10**-19*energispänning[x]),2)) + " nm skillnad")
+    print(str(round(-10**9*h*c/(1.602*10**-19*energi[x])+10**9*h*c/(1.602*10**-19*energispänning[x]),2)) + " nm skillnad")
 
 plt.show()
