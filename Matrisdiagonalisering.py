@@ -87,13 +87,16 @@ def waveplotting(egenvektor, brunnsbredd, fältstyrka, size, kvanttal, eigenvär
     #plt.plot(x, np.linspace(energinivå(kvanttal, brunnsbredd), energinivå(kvanttal,brunnsbredd), punkter))
     plt.plot(x, np.linspace(eigenvärden[kvanttal-1], eigenvärden[kvanttal-1], punkter))
     plt.plot(x,np.linspace(0,0,punkter)+laddning*fältstyrka*x-laddning*fältstyrka*brunnsbredd/2, 'black')
-    plt.plot([0,0],[-laddning*fältstyrka*brunnsbredd/2,eigenvärden[kvanttal-1]], 'black')
-    plt.plot([brunnsbredd,brunnsbredd],[laddning*fältstyrka*brunnsbredd/2,eigenvärden[kvanttal-1]], 'black')
+    plt.plot([0,0],[-laddning*fältstyrka*brunnsbredd/2,eigenvärden[kvanttal-1]*2], 'black')
+    plt.plot([brunnsbredd,brunnsbredd],[laddning*fältstyrka*brunnsbredd/2,eigenvärden[kvanttal-1]*2], 'black')
+    plt.xlabel('nm')
+    plt.ylabel('E (eV)')
+
     plt.show()
     return(sumwave)
 
 
-if False:
+if True:
     brunnsbredd=float(input("Hur bred är brunnen? "))
     s=int(input("Hur stor matris? "))
     fältstyrka=float(input("Hur stor är fältstyrkan? "))

@@ -70,7 +70,7 @@ def stördwaveplot(x_val, brunnsbredd,brunnsdjup, EgA,EL,m, value, n,size, egenv
     for i in range(egenvektor.shape[0]):
         skev += egenvektor[i, 0] * np.sqrt(2/brunnsbredd) * np.sin((i+1)*np.pi*xsin/brunnsbredd) 
     sumwave = skev + D1#Lägger till grunden av cos()
-        #Ska man addera på B??
+        #Ska man addera på D1??
     sumwave /= np.sqrt(np.trapezoid(sumwave**2, x)) #Normerar funktionen
 
     amplitudskala = 0.05
@@ -123,6 +123,8 @@ def optolabb(brunnsdjup, brunnsbredd, me, mh, EgA, EgB):
         brunnsbredd=[x * skalfaktor for x in brunnsbredd]
 
         #Energinivåer elektron
+        ax[0].set_ylabel('E (eV)')
+
         ax[0].plot((x_val[500],x_val[500+int(brunnsbredd[0]*1000)]),(EeL[0]+EgA/2,EeL[0]+EgA/2), color='red')
         ax[0].plot((x_val[2500],x_val[2500+int(brunnsbredd[1]*1000)]),(EeL[1]+EgA/2,EeL[1]+EgA/2), color='red')
         ax[0].plot((x_val[4500],x_val[4500+int(brunnsbredd[2]*1000)]),(EeL[2]+EgA/2,EeL[2]+EgA/2), color='red')
@@ -322,7 +324,7 @@ asking=False
 brunnsbredd=np.array(4, dtype=float)
 
 brunnsbredd= [3.6, 2.8, 1.8, 1.4]
-spänningsfall=0.4
+spänningsfall=0.5
 
 if asking:
     brunnsdjup=float(input("Hur djup är elektronbrunnen, eV? "))
@@ -341,13 +343,13 @@ if asking:
 
 brunnsbredd= [3.6725, 2.825, 1.9775, 1.4125]
 
-print(optolabb(0.2,brunnsbredd, 0.067, 0.48, 1.96, 1.52))
-energi=optolabb(0.2,brunnsbredd, 0.067, 0.48, 1.96, 1.52)
+print(optolabb(0.22,brunnsbredd, 0.067, 0.48, 1.96, 1.52))
+energi=optolabb(0.22,brunnsbredd, 0.067, 0.48, 1.96, 1.52)
 
 for x in energi:
     print(str(round(10**9*h*c/(1.602*10**-19*x), 2)) + " nm", end=' ') #Printar våglängden för brunnarna utan extra spänning
 
-energispänning=spänningoptolabb(0.2,brunnsbredd,0.067, 0.48, 1.96, 1.52, spänningsfall)
+energispänning=spänningoptolabb(0.22,brunnsbredd,0.067, 0.48, 1.96, 1.52, spänningsfall)
 print()
 for x in energispänning:
     print(str(round(10**9*h*c/(1.602*10**-19*x),2)) + "nm", end=' ') #Printar våglängden för brunnarna med spänning
